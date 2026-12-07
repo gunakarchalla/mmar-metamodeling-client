@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as THREE from "three";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 
 /**
  * glTF scale parity between this client's preview and the modeling client.
@@ -107,5 +109,154 @@ describe("runVizRepFunction", () => {
 
     expect((graphicContext as unknown as { custom_variables: Record<string, { value: unknown }> }).custom_variables.drawn.value).toBe("previewed");
     expect(await (graphicContext as unknown as { expression: { self(): Promise<unknown> } }).expression.self()).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------------------
+// The same fixes as in the modeling client's graphic-context (this file's twin): what the
+// preview draws must match the model. See the modeling client's tests for the history.
+// ---------------------------------------------------------------------------------------
+describe("vizRep drawing fixes (parity with the modeling client)", () => {
+  const RELATION = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const g = fakeGlobal.globalObject as unknown as {
+    scene: THREE.Scene;
+    dragObjects: THREE.Object3D[];
+    buttonObjects: THREE.Object3D[];
+    updateLinesArray: THREE.Object3D[];
+    current_class_instance: unknown;
+  };
+
+  beforeEach(async () => {
+    g.scene = new THREE.Scene();
+    g.dragObjects = [];
+    g.buttonObjects = [];
+    g.updateLinesArray = [];
+    g.current_class_instance = { uuid: RELATION };
+    await graphicContext.resetInstance();
+    graphicContext.custom_variables = {};
+  });
+
+  const expectPosition = (object: THREE.Object3D, expected: [number, number, number]) =>
+    object.position.toArray().forEach((value, axis) => expect(value).toBeCloseTo(expected[axis]));
+
+  const relationVizRep = (extra = "", toSize = 0.3) => `async function vizRep(gc) {
+    await gc.rel_graphic_line('black', 0.003, false, 0, 0, 0);
+    await gc.rel_from_object(await gc.graphic_cube(0.1, 0.1, 0.1, 'white'));
+    await gc.rel_to_object(await gc.graphic_cube(${toSize}, ${toSize}, ${toSize}, 'black'));
+    ${extra}
+  }`;
+
+  const drawRelation = async (code: string) => {
+    await graphicContext.runVizRepFunction(code);
+    return graphicContext.drawVizRep_rel();
+  };
+  const redrawRelation = async (code: string) => {
+    await graphicContext.runVizRepFunction(code);
+    await graphicContext.updateVizRepRelClass({ uuid: RELATION } as never);
+  };
+
+  it("keeps a relation's route on a redraw and leaves no second line behind", async () => {
+    const line = await drawRelation(relationVizRep());
+    const routed = new LineGeometry();
+    routed.setPositions([0, 0, 0, 5, 0, 0]);
+    line.geometry = routed;
+
+    await redrawRelation(relationVizRep("", 0.8));
+
+    expect(line.geometry).toBe(routed);
+    expect(line.children[1].userData.boxParameter.x).toBeCloseTo(0.8);
+    expect(g.scene.children.filter((c) => (c as Line2).isLine2)).toEqual([line]);
+    expect(g.updateLinesArray).toEqual([line]);
+  });
+
+  it("gives a relation drawn without end markers two empty ends", async () => {
+    const line = await drawRelation(`async function vizRep(gc) { await gc.rel_graphic_line('black', 0.003, false, 0, 0, 0); }`);
+
+    expect(line.children).toHaveLength(2);
+  });
+
+  it("moves every middle label and button to the line's middle, each with its offset", async () => {
+    const line = await drawRelation(
+      relationVizRep(`
+        await gc.rel_graphic_text_middle(await gc.graphic_text(0, 0.3, 0, 0.1, 'black', 'A'));
+        await gc.rel_graphic_text_middle(await gc.graphic_text(0, -0.3, 0, 0.1, 'black', 'B'));
+        await gc.graphic_button(await gc.graphic_cube(0.2, 0.2, 0.1, 'red', undefined, 0, 0.6, 0), 'code');`),
+    );
+    line.userData.midPoint = new THREE.Vector3(4, 2, 0);
+
+    const [a, b] = line.userData.Label as THREE.Object3D[];
+    expectPosition(a, [4, 2.3, 0]);
+    expectPosition(b, [4, 1.7, 0]);
+    expectPosition(line.children.find((c) => c.userData.isButton)!, [4, 2.6, 0]);
+    expect(g.buttonObjects).toHaveLength(1);
+  });
+
+  it("positions a label by the variables graphic_text names", async () => {
+    const label = await graphicContext.graphic_text(1, -1.2, 0.1, 0.3, "black", "TYPE", "type_x_rel", "type_y_rel", "type_z_rel");
+
+    await graphicContext.attachText(label as never, new THREE.Object3D());
+
+    expectPosition(label as unknown as THREE.Object3D, [1, -1.2, 0.1]);
+  });
+
+  it("keeps the labels of a scaled object at their own size after a redraw", async () => {
+    const instance = { uuid: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", rotation: { x: 0, y: 0, z: 0, w: 1 }, custom_variables: { scale: { x: 2, y: 2, z: 2 } }, port_instance: [] };
+    g.current_class_instance = instance;
+    const vizRep = `async function vizRep(gc) { await gc.graphic_cube(1, 1, 1, 'red'); await gc.graphic_text(0, 0.6, 0, 0.1, 'black', 'hi'); }`;
+    await graphicContext.runVizRepFunction(vizRep);
+    const object = await graphicContext.drawVizRep(new THREE.Vector3(), instance as never);
+
+    await graphicContext.runVizRepFunction(vizRep);
+    await graphicContext.updateVizRepClass(instance as never);
+
+    expect((object.userData.Label[0] as THREE.Object3D).scale.x).toBeCloseTo(0.5);
+  });
+
+  it("merges an indexed cube with a non-indexed STL mesh", async () => {
+    const stl = "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid t\n";
+    await graphicContext.graphic_cube(1, 1, 1, "blue");
+    await graphicContext.graphic_stl(new TextEncoder().encode(stl).buffer as ArrayBuffer);
+
+    const merged = await graphicContext.getMergedObjects();
+
+    expect(merged.geometry.getAttribute("position").count).toBe(36 + 3);
+  });
+
+  it("places a glTF mesh under its moved parent node, and keeps an unlit material unlit", async () => {
+    const positions = new Float32Array([0, 0, 0, 0.2, 0, 0, 0, 0.2, 0]);
+    const bytes = new Uint8Array(positions.buffer);
+    const gltf = JSON.stringify({
+      asset: { version: "2.0" },
+      extensionsUsed: ["KHR_materials_unlit"],
+      scene: 0,
+      scenes: [{ nodes: [0] }],
+      nodes: [
+        { translation: [1.5, 0, 0], children: [1] },
+        { mesh: 0, translation: [0, 0.8, 0] },
+      ],
+      materials: [{ extensions: { KHR_materials_unlit: {} } }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+      accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [0.2, 0.2, 0] }],
+      bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: bytes.byteLength, target: 34962 }],
+      buffers: [{ byteLength: bytes.byteLength, uri: "data:application/octet-stream;base64," + btoa(String.fromCharCode(...bytes)) }],
+    });
+
+    const [mesh] = await graphicContext.graphic_gltf(gltf, 0, 0, 0, [2, 2, 2]);
+
+    expectPosition(mesh, [3, 1.6, 0]);
+    expect((mesh.material as THREE.Material).type).toBe("MeshBasicMaterial");
+  });
+
+  it("deletes every child of a deleted object, and answers undefined for an unset variable", async () => {
+    const object = new THREE.Mesh();
+    const children = [0, 1, 2, 3].map(() => new THREE.Mesh());
+    object.add(...children);
+    g.scene.add(object);
+    g.dragObjects.push(object, ...children);
+
+    await graphicContext.deleteObject(object);
+
+    expect(g.dragObjects).toHaveLength(0);
+    await expect(graphicContext.getVariableValue("never-set")).resolves.toBeUndefined();
   });
 });
