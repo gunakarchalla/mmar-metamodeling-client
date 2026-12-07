@@ -59,6 +59,24 @@ declare type ExpressionUtility = {
 };
 
 /**
+ * How graphic_mesh and the ready-made shapes are drawn: a colour ('red', '#ff0000'), or these settings.
+ */
+declare type GraphicStyle = string | {
+  /** A colour, e.g. 'red' or '#ff0000'. */
+  color?: string;
+  /** A texture, as a data URL. */
+  map?: string;
+  /** 0..1; below 1 is see-through. */
+  opacity?: number;
+  /** Shaded by the scene's lights. Flat by default, like every other primitive. */
+  lit?: boolean;
+  /** Visible from behind too. True by default. */
+  doubleSided?: boolean;
+  /** A border along the edge of a circle, rounded rectangle or shape: a colour, or { color, width } (black and 0.03 unless given). */
+  outline?: string | { color?: string; width?: number };
+};
+
+/**
  * GraphicContext class for 3D graphics operations.
  */
 declare type GraphicContext = {
@@ -80,6 +98,22 @@ declare type GraphicContext = {
   graphic_gltf(objectString: string | ArrayBuffer, x_rel?: number, y_rel?: number, z_rel?: number, scale?: number[]): Promise<any>;
   /** Load an STL mesh. */
   graphic_stl(buffer: ArrayBuffer, scale?: number[], x_rel?: number, y_rel?: number, z_rel?: number, color?: string): Promise<any>;
+  /** three.js itself, to build any geometry for graphic_mesh: new gc.THREE.RingGeometry(0.4, 0.45, 64), new gc.THREE.ConeGeometry(0.1, 0.3, 24), a new gc.THREE.Shape() outline with new gc.THREE.ShapeGeometry(shape), … */
+  THREE: any;
+  /** Draw any three.js geometry, or a complete mesh with its own material, as part of the vizRep. Returns the mesh, which can be rotated, made a button or a relation end. */
+  graphic_mesh(shape: any, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A disc, in the xy plane. Takes an outline in its style. */
+  graphic_circle(radius: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A flat ring between two radii: an outlined circle without its fill. */
+  graphic_ring(innerRadius: number, outerRadius: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A cone, its tip pointing up (+y). As rel_to_object it is an arrowhead pointing at the target. */
+  graphic_cone(radius: number, height: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A rectangle centred on its position, corners rounded by radius (0 for square corners). Takes an outline in its style. */
+  graphic_rounded_rect(width: number, height: number, radius: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A filled shape with straight sides through [x, y] points, e.g. a diamond [[0, 1], [1, 0], [0, -1], [-1, 0]]. Takes an outline in its style. */
+  graphic_shape(points: number[][], style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A line width wide through [x, y] points, e.g. a compartment divider. Repeat the first point at the end to close it. */
+  graphic_polyline(points: number[][], width: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
   /** Create a 3D button object. */
   graphic_button(object: any, expression?: string): Promise<any>;
   /** Create a 3D text object. */

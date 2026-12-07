@@ -260,3 +260,51 @@ describe("vizRep drawing fixes (parity with the modeling client)", () => {
     await expect(graphicContext.getVariableValue("never-set")).resolves.toBeUndefined();
   });
 });
+
+describe("gc.THREE and graphic_mesh (parity with the modeling client)", () => {
+  beforeEach(async () => {
+    (fakeGlobal.globalObject as { scene: unknown }).scene = new THREE.Scene();
+    await graphicContext.resetInstance();
+  });
+
+  it("hands vizReps the three.js library the preview draws with", () => {
+    expect(graphicContext.THREE).toBe(THREE);
+  });
+
+  it("draws a geometry a vizRep builds with gc.THREE, styled and placed", async () => {
+    await graphicContext.runVizRepFunction(`async function vizRep(gc) {
+      await gc.graphic_mesh(new gc.THREE.CircleGeometry(0.5, 4), { color: '#f6c945', opacity: 0.5 }, 1, 0, 0);
+    }`);
+
+    const [mesh] = Object.values(graphicContext.object3D) as THREE.Mesh[];
+    const material = mesh.material as THREE.MeshBasicMaterial;
+    expect(mesh.geometry.type).toBe("CircleGeometry");
+    expect(mesh.position.x).toBe(1);
+    expect(material.color.getHexString()).toBe("f6c945");
+    expect(material.opacity).toBe(0.5);
+  });
+});
+
+describe("ready-made shapes (parity with the modeling client)", () => {
+  beforeEach(async () => {
+    await graphicContext.resetInstance();
+  });
+
+  it("draws an outlined rounded rectangle and a polyline divider", async () => {
+    const rect = await graphicContext.graphic_rounded_rect(3, 2, 0.1, { color: "#e3f2fd", outline: "#1565c0" });
+    await graphicContext.graphic_polyline([[-1.5, 0.5], [1.5, 0.5]], 0.03, "#1565c0");
+
+    rect.geometry.computeBoundingBox();
+    expect(rect.geometry.boundingBox!.getSize(new THREE.Vector3()).x).toBeCloseTo(3);
+    expect(Object.values(graphicContext.object3D)).toHaveLength(3); // fill, outline, divider
+  });
+
+  it("draws a cone and a diamond shape, and nothing for a bad size", async () => {
+    const cone = await graphicContext.graphic_cone(0.1, 0.3, "black");
+    await graphicContext.graphic_shape([[0, 1], [1, 0], [0, -1], [-1, 0]], "#f6c945");
+    await graphicContext.graphic_circle(-1, "red");
+
+    expect(cone.geometry.type).toBe("ConeGeometry");
+    expect(Object.values(graphicContext.object3D)).toHaveLength(2);
+  });
+});
