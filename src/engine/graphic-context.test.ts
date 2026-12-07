@@ -308,3 +308,20 @@ describe("ready-made shapes (parity with the modeling client)", () => {
     expect(Object.values(graphicContext.object3D)).toHaveLength(2);
   });
 });
+
+describe("dashes, depth and torus (parity with the modeling client)", () => {
+  beforeEach(async () => {
+    await graphicContext.resetInstance();
+  });
+
+  it("draws a dashed polyline, a shape with depth and a torus", async () => {
+    const line = await graphicContext.graphic_polyline([[0, 0], [2, 0]], 0.1, { dash: [0.2, 0.2] });
+    const slab = await graphicContext.graphic_rounded_rect(2, 1, 0.2, { depth: 0.3 });
+    const torus = await graphicContext.graphic_torus(0.45, 0.04, "green");
+
+    expect(line.geometry.getAttribute("position").count).toBe(5 * 6);
+    slab.geometry.computeBoundingBox();
+    expect(slab.geometry.boundingBox!.min.z).toBeCloseTo(-0.3);
+    expect(torus.geometry.type).toBe("TorusGeometry");
+  });
+});

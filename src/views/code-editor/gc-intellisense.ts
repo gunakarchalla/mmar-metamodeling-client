@@ -72,8 +72,12 @@ declare type GraphicStyle = string | {
   lit?: boolean;
   /** Visible from behind too. True by default. */
   doubleSided?: boolean;
-  /** A border along the edge of a circle, rounded rectangle or shape: a colour, or { color, width } (black and 0.03 unless given). */
-  outline?: string | { color?: string; width?: number };
+  /** A border along the edge of a circle, rounded rectangle or shape: a colour, or { color, width, dash } (black and 0.03 wide unless given; dash as below). */
+  outline?: string | { color?: string; width?: number; dash?: number[] };
+  /** Thickness for a circle, rounded rectangle or shape: a solid slab whose front stays in place and whose thickness goes backwards, so it shows in a tilted 3D or AR view. Use lit: true to see its sides shaded. */
+  depth?: number;
+  /** For graphic_polyline: [dash length, gap length], e.g. [0.1, 0.05]. */
+  dash?: number[];
 };
 
 /**
@@ -114,6 +118,8 @@ declare type GraphicContext = {
   graphic_shape(points: number[][], style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
   /** A line width wide through [x, y] points, e.g. a compartment divider. Repeat the first point at the end to close it. */
   graphic_polyline(points: number[][], width: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
+  /** A ring that is round all the way around (a donut) lying in the xy plane: looks like a ring from the front and keeps its rim when the view is tilted. radius is the ring's, tube the thickness of its rim. Use lit: true to see it shaded. */
+  graphic_torus(radius: number, tube: number, style?: GraphicStyle, x_rel?: number, y_rel?: number, z_rel?: number): Promise<any>;
   /** Create a 3D button object. */
   graphic_button(object: any, expression?: string): Promise<any>;
   /** Create a 3D text object. */
