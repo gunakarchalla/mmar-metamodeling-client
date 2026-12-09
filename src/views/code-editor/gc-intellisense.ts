@@ -56,6 +56,16 @@ declare type ExpressionUtility = {
   loadAllSceneInstances(): Promise<void>;
   /** Retrieves any instance in the local client based on its UUID. Modeling client only, for procedures. */
   getInstanceByUUID(instanceUUID: string): Promise<any>;
+  /** Moves a class or port instance of the open scene to a position, in the same coordinates as its coordinates_2d (a port's are relative to its class). Saved, synced and its relation lines re-routed as after a drag; not an undo step of its own. Numbers or numeric strings. Does NOT check whether someone is dragging it: call getTransformState first, or the object flickers under their pointer. Modeling client only, for mechanisms and procedures. */
+  setPositionByInstanceUUID(instanceUUID: string, x: number, y: number, z: number): Promise<void>;
+  /** Turns a class or port instance of the open scene to a rotation, given as a quaternion like its rotation field (x, y, z, w); normalised. Otherwise as setPositionByInstanceUUID. Modeling client only, for mechanisms and procedures. */
+  setRotationByInstanceUUID(instanceUUID: string, x: number, y: number, z: number, w: number): Promise<void>;
+  /** Turns a class or port instance of the open scene by angles in degrees about the x, y and z axes, applied in that order (three.js's "XYZ"); for turning in the drawing plane only z is needed, e.g. (uuid, 0, 0, 90). Otherwise as setRotationByInstanceUUID. Modeling client only, for mechanisms and procedures. */
+  setRotationInDegreesByInstanceUUID(instanceUUID: string, x: number, y: number, z: number): Promise<void>;
+  /** Resizes a class or port instance of the open scene, like its custom_variables.scale; its labels and buttons keep their size. A factor of 0 is refused. Otherwise as setPositionByInstanceUUID. Modeling client only, for mechanisms and procedures. */
+  setScaleByInstanceUUID(instanceUUID: string, x: number, y: number, z: number): Promise<void>;
+  /** Whether anyone — you, or a collaborator in a shared scene — is moving, turning or resizing an instance right now. A snapshot of this moment: a mechanism sees only a transform still going on when it runs. Modeling client only. */
+  getTransformState(instanceUUID: string): Promise<{ moving: boolean; rotating: boolean; scaling: boolean }>;
 };
 
 /**
