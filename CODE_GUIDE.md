@@ -398,10 +398,18 @@ selection).
 
 ### 4. logStore — logging + the snackbar
 
-`log(value, status)` **prepends** to a list (newest first — the original used
-`unshift`), shown in the LogWindow, and on `"error"` also pops a MUI snackbar
-toast. Non-component code reaches it through the
-[logger shim](src/resources/services/logger.ts).
+Two separate outlets, and neither feeds the other:
+
+- `log(value, status)` **prepends** to a list (newest first — the original used
+  `unshift`), shown in the LogWindow, and nothing else. The status is the Material
+  icon shown beside the line: `"info"`, `"done"`, `"close"`, `"error"`, …
+- `notify(message, severity)` opens the MUI snackbar, and nothing else. The severity
+  is `"error"`, `"warning"`, `"info"` or `"success"`; a new message replaces the one
+  showing.
+
+Non-component code reaches both through the
+[logger shim](src/resources/services/logger.ts), which adds `logger.error(message)`
+for a failure the user must see: an `"error"` line and the error snackbar.
 
 ### 5. editorStore — the Monaco buffer
 
@@ -429,7 +437,7 @@ against the original.
 | [api.ts](src/resources/services/api.ts) | `fetch` wrapper: prefixes `API_URL`, sets default headers |
 | [backend-service.ts](src/resources/services/backend-service.ts) | the REST client (singleton) |
 | [event-bus.ts](src/resources/services/event-bus.ts) | typed pub/sub shim replacing `EventAggregator` |
-| [logger.ts](src/resources/services/logger.ts) | shim so engine ports keep calling `this.logger.log(...)` |
+| [logger.ts](src/resources/services/logger.ts) | shim over logStore: `log` (log window), `notify` (snackbar), `error` (both) |
 | [meta-utility.ts](src/resources/services/meta-utility.ts) | VizRep function parsing/eval + file cache warmup |
 | [instance-utility.ts](src/resources/services/instance-utility.ts) | scene-instance / tab-context helpers |
 | [file-utility.ts](src/resources/services/file-utility.ts) | UUID → file-content cache, server-backed |

@@ -9,7 +9,7 @@ import {
   Stack,
 } from "@mui/material";
 import { useAuthStore } from "@/resources/store/authStore";
-import { useLogStore } from "@/resources/store/logStore";
+import { logger } from "@/resources/services/logger";
 import { useUiStore } from "@/resources/store/uiStore";
 
 interface Props {
@@ -40,7 +40,6 @@ export default function SignInDialog({ open, onClose }: Props) {
 
   const login = useAuthStore((s) => s.login);
   const resetPassword = useAuthStore((s) => s.resetPassword);
-  const log = useLogStore((s) => s.log);
   const triggerRefresh = useUiStore((s) => s.triggerRefresh);
 
   /** Leave a mode without carrying a typed password across to the other one. */
@@ -52,7 +51,7 @@ export default function SignInDialog({ open, onClose }: Props) {
 
   async function handleSignIn() {
     if (!username || !password) {
-      log("Please enter username and password", "error");
+      logger.error("Please enter username and password");
       return;
     }
     setBusy(true);
@@ -61,7 +60,7 @@ export default function SignInDialog({ open, onClose }: Props) {
         triggerRefresh("Refresh button");
         onClose();
       } else {
-        log("Wrong username or password", "error");
+        logger.error("Wrong username or password");
       }
     } finally {
       setBusy(false);
@@ -70,7 +69,7 @@ export default function SignInDialog({ open, onClose }: Props) {
 
   async function handleReset() {
     if (!username || !password || !newPassword) {
-      log("Please enter your username, current password and new password", "error");
+      logger.error("Please enter your username, current password and new password");
       return;
     }
     setBusy(true);

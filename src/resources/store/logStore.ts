@@ -18,11 +18,22 @@ export interface SnackbarState {
   severity: SnackbarSeverity;
 }
 
+/**
+ * Two separate outlets: the log window (`log`), a record the user can scroll back
+ * through, and the snackbar (`notify`), a message the user sees for a few seconds.
+ * Neither feeds the other; a caller that wants both calls both (`logger.error` does).
+ */
 interface LogState {
   logArray: LogEntry[];
   snackbar: SnackbarState;
-  /** Mirrors Logger.log: console.error + snackbar on error, prepends to logArray. */
+  /**
+   * Prepend an entry to the log window. `status` is the Material icon name the window
+   * shows beside it: "info", "done", "close", "error", "warning", … An "error" entry also
+   * goes to the browser console.
+   */
   log: (value: string, status: string) => void;
+  /** Open the snackbar. There is one: a new message replaces the one showing. */
+  notify: (message: string, severity: SnackbarSeverity) => void;
   closeSnackbar: () => void;
 }
 
@@ -42,15 +53,14 @@ export const useLogStore = create<LogState>((set) => ({
   snackbar: { open: false, message: "", severity: "info" },
 
   log: (value, status) => {
-    if (status === "error") {
-      console.error(value);
-      set({ snackbar: { open: true, message: value, severity: "error" } });
-    }
+    if (status === "error") console.error(value);
     // original Logger uses unshift -> newest first
     set((s) => ({
       logArray: [{ id: nextLogId++, value, status }, ...s.logArray].slice(0, MAX_LOG_ENTRIES),
     }));
   },
+
+  notify: (message, severity) => set({ snackbar: { open: true, message, severity } }),
 
   closeSnackbar: () => set((s) => ({ snackbar: { ...s.snackbar, open: false } })),
 }));

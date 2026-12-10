@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   engine: { mount: vi.fn(), unmount: vi.fn() },
   resize: { resize: vi.fn() },
   globalObject: { render: false, tabContext: [] as unknown[] },
-  logger: { log: vi.fn() },
+  logger: { log: vi.fn(), notify: vi.fn(), error: vi.fn() },
   observe: vi.fn(),
   disconnect: vi.fn(),
 }));
@@ -96,9 +96,8 @@ describe("ThreeCanvas — mount", () => {
     render(<ThreeCanvas />);
     await flush();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith(
+    expect(mocks.logger.error).toHaveBeenCalledWith(
       expect.stringContaining("no webgl"),
-      "error",
     );
     expect(mocks.observe).not.toHaveBeenCalled();
   });

@@ -102,7 +102,7 @@ export async function runPreview(): Promise<void> {
   const selected = store.getSelectedObject();
 
   if (!selected) {
-    logger.log("No object selected to preview", "error");
+    logger.error("No object selected to preview");
     return;
   }
 
@@ -117,7 +117,7 @@ export async function runPreview(): Promise<void> {
   // The scaffolding scene type is created when the engine starts up; without it
   // the canvas has not mounted yet.
   if (globalObject.sceneTypes.length === 0) {
-    logger.log("Engine not ready for preview (canvas not mounted)", "error");
+    logger.error("Engine not ready for preview (canvas not mounted)");
     return;
   }
   const sceneType = globalObject.sceneTypes[0];
@@ -131,7 +131,7 @@ export async function runPreview(): Promise<void> {
   // character wipe the last good preview.
   const rawGeometry = geometryOf(selected);
   if (rawGeometry.trim().length === 0) {
-    logger.log("Cannot preview: geometry is empty", "error");
+    logger.error("Cannot preview: geometry is empty");
     return;
   }
 
@@ -142,7 +142,7 @@ export async function runPreview(): Promise<void> {
   try {
     metaFunction = await metaUtility.parseMetaFunction(parseObj(rawGeometry));
   } catch (err: unknown) {
-    logger.log(`Cannot preview: geometry is not valid JavaScript — ${describeError(err)}`, "error");
+    logger.error(`Cannot preview: geometry is not valid JavaScript — ${describeError(err)}`);
     return;
   }
 
@@ -190,7 +190,7 @@ export async function runPreview(): Promise<void> {
     globalObject.current_port_instance = instance as PortInstance;
     portSceneInstance!.port_instances = [instance as PortInstance];
   } else {
-    logger.log("Selected object is not a Class, RelationClass or Port", "error");
+    logger.error("Selected object is not a Class, RelationClass or Port");
     return;
   }
 

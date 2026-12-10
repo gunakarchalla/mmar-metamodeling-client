@@ -4,6 +4,7 @@ import { apiFetch, errorMessageOf } from "@/resources/services/api";
 import { clearAuthToken, readAuthToken, writeAuthToken } from "@/resources/services/auth-token";
 import { eventBus } from "@/resources/services/event-bus";
 import { useLogStore } from "./logStore";
+import { logger } from "@/resources/services/logger";
 
 /**
  * Who is signed in, and the credentials the backend service sends on their
@@ -117,7 +118,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (!response.ok) {
         // The server distinguishes a wrong current password (401) from a new one
         // it will not accept (400), so its own message is the one worth showing.
-        useLogStore.getState().log(await errorMessageOf(response), "error");
+        logger.error(await errorMessageOf(response));
         return false;
       }
 

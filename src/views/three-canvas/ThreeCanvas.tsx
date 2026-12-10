@@ -60,7 +60,7 @@ export default function ThreeCanvas() {
       .catch((err: unknown) => {
         // A failed start-up — no WebGL context, say — should be a log line, not
         // an unhandled rejection that takes the whole General tab down.
-        logger.log(`3D preview could not start: ${describeError(err)}`, "error");
+        logger.error(`3D preview could not start: ${describeError(err)}`);
         return undefined;
       });
 

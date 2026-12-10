@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/engine/global-definition", () => ({ globalObject: mocks.globalObject }));
 vi.mock("./backend-service", () => ({ backendService: mocks.backendService }));
-vi.mock("./logger", () => ({ logger: { log: vi.fn() } }));
+vi.mock("./logger", () => ({ logger: { log: vi.fn(), notify: vi.fn(), error: vi.fn() } }));
 
 import { fileUtility } from "./file-utility";
 

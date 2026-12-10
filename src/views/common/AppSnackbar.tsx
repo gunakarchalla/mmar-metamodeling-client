@@ -1,8 +1,9 @@
 import { Snackbar, Alert } from "@mui/material";
 import { useLogStore } from "@/resources/store/logStore";
 
-// Replaces the MdcSnackbarService that Logger used. Bound to logStore.snackbar,
-// which logStore opens on any log() with status === "error".
+// Replaces the MdcSnackbarService that Logger used. Bound to logStore.snackbar, which
+// `notify` opens (`logger.notify` / `logger.error`). Writing to the log window (`log`)
+// never opens it.
 export default function AppSnackbar() {
   const snackbar = useLogStore((s) => s.snackbar);
   const closeSnackbar = useLogStore((s) => s.closeSnackbar);

@@ -14,6 +14,7 @@ import {
 } from "@/resources/meta-model/meta-types";
 import { useSelectedObjectStore } from "@/resources/store/selectedObjectStore";
 import { useLogStore } from "@/resources/store/logStore";
+import { logger } from "./logger";
 import { useAuthStore } from "@/resources/store/authStore";
 import { describeError } from "@/resources/util/describe-error";
 import { apiFetch, errorMessageOf } from "./api";
@@ -97,7 +98,7 @@ export class BackendService {
       }
       return (await apiFetch("test")).ok;
     } catch (error) {
-      log(`Error testing server: ${error}`, "error");
+      logger.error(`Error testing server: ${error}`);
     }
   }
 
@@ -128,7 +129,7 @@ export class BackendService {
       store().setObjects(revive ? rows.map(revive) : rows, name);
       return store().getObjects(name) ?? [];
     } catch (error) {
-      log(`Error getting ${labelOf(name)}: ${error}`, "error");
+      logger.error(`Error getting ${labelOf(name)}: ${error}`);
       return [];
     }
   }
@@ -154,7 +155,7 @@ export class BackendService {
       const blob = await response.blob();
       return new globalThis.File([blob], uuid, { type: blob.type });
     } catch (error) {
-      log(`Error fetching endpoint: ${error}`, "error");
+      logger.error(`Error fetching endpoint: ${error}`);
     }
   }
 
@@ -171,7 +172,7 @@ export class BackendService {
   async createNewObject(type: string) {
     const descriptor = metaTypeDescriptor(type);
     if (!descriptor) {
-      log(`Cannot create an object of unknown type: ${type}`, "error");
+      logger.error(`Cannot create an object of unknown type: ${type}`);
       return;
     }
 
@@ -228,7 +229,7 @@ export class BackendService {
       store().addObject(created, type);
       return created;
     } catch (error) {
-      log(`Error creating new object: ${error}`, "error");
+      logger.error(`Error creating new object: ${error}`);
     }
   }
 
@@ -290,7 +291,7 @@ export class BackendService {
         // Refused before it is sent, and the tab stays dirty: the author keeps what
         // they typed and can fix it. The server refuses the same write (see the
         // attribute rules in mmar-server), so this is the readable half of one rule.
-        log(`${object.name} cannot be saved: ${problems.join("; ")}.`, "error");
+        logger.error(`${object.name} cannot be saved: ${problems.join("; ")}.`);
         return;
       }
 
@@ -313,7 +314,7 @@ export class BackendService {
       store().markTabClean(object.uuid);
       return saved;
     } catch (error) {
-      log(`Error saving object: ${error}`, "error");
+      logger.error(`Error saving object: ${error}`);
     }
   }
 
@@ -332,7 +333,7 @@ export class BackendService {
       store().removeObject(uuid);
       return response;
     } catch (error) {
-      log(`Error deleting ${type}: ${error}`, "error");
+      logger.error(`Error deleting ${type}: ${error}`);
     }
   }
 
@@ -364,7 +365,7 @@ export class BackendService {
       log("Password set", "info");
       return true;
     } catch (error) {
-      log(`Error setting password: ${error}`, "error");
+      logger.error(`Error setting password: ${error}`);
       return false;
     }
   }
@@ -404,7 +405,7 @@ export class BackendService {
       await Promise.all(METAMODEL_TYPES.map((type) => this.loadObjects(type)));
       return { ok: true, sceneType: { uuid: created.uuid, name: created.name } };
     } catch (error) {
-      log(`Error loading metamodel: ${describeError(error)}`, "error");
+      logger.error(`Error loading metamodel: ${describeError(error)}`);
       return { ok: false, error: describeError(error) };
     }
   }
@@ -432,7 +433,7 @@ export class BackendService {
         ? data.map((item) => SceneInstance.fromJS(item) as SceneInstance)
         : [];
     } catch (error) {
-      log(`Error getting scene instances: ${error}`, "error");
+      logger.error(`Error getting scene instances: ${error}`);
       return [];
     }
   }

@@ -29,7 +29,7 @@ export default function PreviewButtons() {
   useEffect(() => {
     const sub = eventBus.subscribe("updatedGeometryValue", () => {
       void runPreview().catch((err: unknown) => {
-        logger.log(`Preview failed: ${describeError(err)}`, "error");
+        logger.error(`Preview failed: ${describeError(err)}`);
       });
     });
     return () => sub.dispose();
@@ -41,7 +41,7 @@ export default function PreviewButtons() {
   useEffect(() => {
     const sub = eventBus.subscribe("previewSelectedObject", () => {
       void previewSelectedObject().catch((err: unknown) => {
-        logger.log(`Preview failed: ${describeError(err)}`, "error");
+        logger.error(`Preview failed: ${describeError(err)}`);
       });
     });
     return () => sub.dispose();

@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   engine: { setThreeDimensional: vi.fn() },
   runPreview: vi.fn(() => Promise.resolve()),
   previewSelectedObject: vi.fn(() => Promise.resolve()),
-  logger: { log: vi.fn() },
+  logger: { log: vi.fn(), notify: vi.fn(), error: vi.fn() },
 }));
 
 vi.mock("@/engine", () => ({ engine: mocks.engine }));
@@ -62,7 +62,7 @@ describe("PreviewButtons", () => {
     await act(async () => {
       eventBus.publish("updatedGeometryValue");
     });
-    expect(mocks.logger.log).toHaveBeenCalledWith(expect.stringContaining("bad geometry"), "error");
+    expect(mocks.logger.error).toHaveBeenCalledWith(expect.stringContaining("bad geometry"));
   });
 
   it("redraws the canvas when the selection changes", async () => {
@@ -82,7 +82,7 @@ describe("PreviewButtons", () => {
     await act(async () => {
       eventBus.publish("previewSelectedObject");
     });
-    expect(mocks.logger.log).toHaveBeenCalledWith(expect.stringContaining("no scene type"), "error");
+    expect(mocks.logger.error).toHaveBeenCalledWith(expect.stringContaining("no scene type"));
   });
 
   it("stops redrawing on selection once unmounted", async () => {

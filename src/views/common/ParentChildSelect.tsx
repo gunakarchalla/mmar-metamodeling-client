@@ -25,7 +25,7 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import { ColumnStructure } from "@gds/models/meta/Metamodel_columns.structure";
 import { UI_COMPONENT } from "@gds/models/meta/Metamodel_ui_components";
 import { useSelectedObjectStore } from "@/resources/store/selectedObjectStore";
-import { useLogStore } from "@/resources/store/logStore";
+import { logger } from "@/resources/services/logger";
 import { vizRepIconOf } from "@/resources/services/vizrep-icon";
 import IconCell from "./IconCell";
 import { textify } from "@/resources/util/textify";
@@ -155,7 +155,6 @@ export default function ParentChildSelect({
   const setSelectedObject = useSelectedObjectStore((s) => s.setSelectedObject);
   const updateMinMax = useSelectedObjectStore((s) => s.updateMinMax);
   const commitSelected = useSelectedObjectStore((s) => s.commitSelected);
-  const log = useLogStore((s) => s.log);
 
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -242,7 +241,7 @@ export default function ParentChildSelect({
 
   function commitMinMax(uuid: string, min: number, max: number) {
     if (min > max) {
-      log("Minimum value cannot be greater than maximum value", "error");
+      logger.error("Minimum value cannot be greater than maximum value");
       return;
     }
     updateMinMax(uuid, childType, min, max);

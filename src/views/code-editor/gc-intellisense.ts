@@ -50,8 +50,10 @@ declare type ExpressionUtility = {
   getImageByUUID(fileUUID: string): Promise<string>;
   /** Retrieves an uploaded file as raw bytes, for graphic_gltf or graphic_stl. */
   getGltfByUUID(fileUUID: string): Promise<ArrayBuffer>;
-  /** Writes a line to the log window. Status is a log status; "error" also raises the snackbar. Modeling client only, for procedures. */
+  /** Writes a line to the log window, and nothing else (notify is the snackbar). Status is the icon shown beside the line: "info" (the default), "done", "close", "error", "warning", or another Material icon name. Modeling client only. */
   log(message: string, status?: string): void;
+  /** Shows the snackbar for a few seconds, and nothing else (log is the log window). Severity is "error", "warning", "info" (the default) or "success"; anything else shows as "info". The message is shown as text. There is one snackbar, shared with the app's own messages, so a new message replaces the one showing: from a mechanism, notify when something changes rather than on every run. Modeling client only. */
+  notify(message: string, severity?: "error" | "warning" | "info" | "success"): void;
   /** Fetches every scene into the local client, so the other calls can reach referenced instances in other scenes. Modeling client only, for procedures. */
   loadAllSceneInstances(): Promise<void>;
   /** Retrieves any instance in the local client based on its UUID. Modeling client only, for procedures. */

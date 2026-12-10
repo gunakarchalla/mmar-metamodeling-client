@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => {
         ready = Promise.resolve();
       },
     },
-    logger: { log: vi.fn() },
+    logger: { log: vi.fn(), notify: vi.fn(), error: vi.fn() },
     graphicContext: {
       resetInstance: vi.fn(() => Promise.resolve()),
       runVizRepFunction: vi.fn(() => Promise.resolve()),
@@ -148,7 +148,7 @@ beforeEach(() => {
 describe("runPreview — geometry guards", () => {
   it("logs and returns when nothing is selected", async () => {
     await expect(runPreview()).resolves.toBeUndefined();
-    expect(mocks.logger.log).toHaveBeenCalledWith("No object selected to preview", "error");
+    expect(mocks.logger.error).toHaveBeenCalledWith("No object selected to preview");
   });
 
   it("logs and returns on empty geometry without resetting the engine", async () => {
@@ -156,7 +156,7 @@ describe("runPreview — geometry guards", () => {
 
     await expect(runPreview()).resolves.toBeUndefined();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith("Cannot preview: geometry is empty", "error");
+    expect(mocks.logger.error).toHaveBeenCalledWith("Cannot preview: geometry is empty");
     expect(mocks.graphicContext.resetInstance).not.toHaveBeenCalled();
   });
 
@@ -165,9 +165,8 @@ describe("runPreview — geometry guards", () => {
 
     await expect(runPreview()).resolves.toBeUndefined();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith(
+    expect(mocks.logger.error).toHaveBeenCalledWith(
       expect.stringContaining("Cannot preview: geometry is not valid JavaScript"),
-      "error",
     );
   });
 
@@ -188,7 +187,7 @@ describe("runPreview — geometry guards", () => {
 
     await expect(runPreview()).resolves.toBeUndefined();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith(expect.stringContaining("bad meta fn"), "error");
+    expect(mocks.logger.error).toHaveBeenCalledWith(expect.stringContaining("bad meta fn"));
     expect(mocks.graphicContext.resetInstance).not.toHaveBeenCalled();
   });
 
@@ -200,9 +199,8 @@ describe("runPreview — geometry guards", () => {
     expect(mocks.metaUtility.parseMetaFunction).toHaveBeenCalledTimes(1);
     expect(mocks.graphicContext.resetInstance).toHaveBeenCalled();
     expect(mocks.graphicContext.runVizRepFunction).toHaveBeenCalledTimes(1);
-    expect(mocks.logger.log).not.toHaveBeenCalledWith(
+    expect(mocks.logger.error).not.toHaveBeenCalledWith(
       expect.stringContaining("Cannot preview"),
-      "error",
     );
   });
 });
@@ -221,9 +219,8 @@ describe("runPreview — type dispatch", () => {
     expect(mocks.instanceCreationHandler.createClassInstance).toHaveBeenCalledTimes(1);
     expect(mocks.graphicContext.drawVizRep).toHaveBeenCalledTimes(1);
     expect(mocks.graphicContext.runVizRepFunction).toHaveBeenCalledTimes(1);
-    expect(mocks.logger.log).not.toHaveBeenCalledWith(
+    expect(mocks.logger.error).not.toHaveBeenCalledWith(
       "Selected object is not a Class, RelationClass or Port",
-      "error",
     );
   });
 
@@ -254,9 +251,8 @@ describe("runPreview — type dispatch", () => {
 
     await expect(runPreview()).resolves.toBeUndefined();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith(
+    expect(mocks.logger.error).toHaveBeenCalledWith(
       "Selected object is not a Class, RelationClass or Port",
-      "error",
     );
     expect(mocks.graphicContext.runVizRepFunction).not.toHaveBeenCalled();
   });
@@ -270,9 +266,8 @@ describe("runPreview — type dispatch", () => {
 
     await runPreview();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith(
+    expect(mocks.logger.error).toHaveBeenCalledWith(
       "Selected object is not a Class, RelationClass or Port",
-      "error",
     );
   });
 
@@ -282,9 +277,8 @@ describe("runPreview — type dispatch", () => {
 
     await expect(runPreview()).resolves.toBeUndefined();
 
-    expect(mocks.logger.log).toHaveBeenCalledWith(
+    expect(mocks.logger.error).toHaveBeenCalledWith(
       "Engine not ready for preview (canvas not mounted)",
-      "error",
     );
   });
 });

@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   setObjects: vi.fn(),
   resetObjects: vi.fn(),
   log: vi.fn(),
+  notify: vi.fn(),
 }));
 vi.mock("./api", () => ({ apiFetch: mocks.apiFetch, errorMessageOf: mocks.errorMessageOf }));
 vi.mock("@/resources/store/selectedObjectStore", () => ({
@@ -25,7 +26,7 @@ vi.mock("@/resources/store/selectedObjectStore", () => ({
   },
 }));
 vi.mock("@/resources/store/logStore", () => ({
-  useLogStore: { getState: () => ({ log: mocks.log }) },
+  useLogStore: { getState: () => ({ log: mocks.log, notify: mocks.notify }) },
 }));
 
 import { backendService } from "./backend-service";
@@ -118,6 +119,7 @@ describe("backendService.importMetamodel", () => {
     });
     expect(reloadedPaths()).toEqual([]);
     expect(mocks.log).toHaveBeenCalledWith(expect.stringMatching(/^Error loading metamodel: /), "error");
+    expect(mocks.notify).toHaveBeenCalledWith(expect.stringMatching(/^Error loading metamodel: /), "error");
   });
 
   it("sends nothing while signed out", async () => {
