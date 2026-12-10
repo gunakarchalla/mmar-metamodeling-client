@@ -16,8 +16,8 @@ declare type ExpressionUtility = {
   attrvalByInst(attrUUID: string, instUUID: string): Promise<string>;
   /** Retrieves the attribute instance in the local client based on the UUID of any type of instance and the meta attribute UUID. */
   getAttrByInstanceUUID(instanceUUID: string, metaAttributeUUID: string): Promise<AttributeInstance>;
-  /** Updates the value of the attribute instance in the local client based on the UUID of any type of instance and the meta attribute UUID. */
-  setAttrvalByInstanceUUID(instanceUUID: string, metaAttributeUUID: string, value: any): void;
+  /** Writes an attribute value of a class, relation, port or scene instance, by the UUID of its meta attribute, as an edit in the attribute window does: stored as text, shown in the attribute window, sent to collaborators and saved. Answers whether the value changed; writing the stored value again changes and sends nothing, so a mechanism may write on every run. No redraw and no undo step of its own: call checkForVisualizationUpdateByAttributeUUID when a vizRep shows the value. Changes only your client for an instance of another scene, or while you may only read the shared scene. A port's value is saved but reaches collaborators only when they load the scene again. Sharing and saving happen in the modeling client only. */
+  setAttrvalByInstanceUUID(instanceUUID: string, metaAttributeUUID: string, value: any): Promise<boolean>;
   /** Retrieves all class (and relation class) instances in the local client based on the UUID of the meta class. */
   getClassInstancesByMetaUUID(metaClassUUID: string): Promise<ClassInstance[]>;
   /** Retrieves the source (origin) class instance in the local client based on the UUID of the relation class instance. */
