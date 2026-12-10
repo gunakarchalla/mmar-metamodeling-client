@@ -66,6 +66,8 @@ declare type ExpressionUtility = {
   setScaleByInstanceUUID(instanceUUID: string, x: number, y: number, z: number): Promise<void>;
   /** Whether anyone — you, or a collaborator in a shared scene — is moving, turning or resizing an instance right now. A snapshot of this moment: a mechanism sees only a transform still going on when it runs. Modeling client only. */
   getTransformState(instanceUUID: string): Promise<{ moving: boolean; rotating: boolean; scaling: boolean }>;
+  /** Deletes a class or relation instance of the open scene as the Delete key does: a class takes its relations and ports, a relation its bendpoints. Saved, synced and recorded as one undo step. Answers false and deletes nothing when the open scene holds no such class or relation instance (a port goes only with its class), or when the user may only read the shared scene. Checks nothing else: when to delete is your decision, e.g. with getTransformState. Modeling client only, for mechanisms, procedures and simulations; never from a vizRep. */
+  deleteInstanceByUUID(instanceUUID: string): Promise<boolean>;
 };
 
 /**
